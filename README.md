@@ -1,18 +1,7 @@
-# Custom Name Sign Preview
+# Personalized Name Sign Preview
 
-A simple browser preview for a personalized name sign.
+Upload `index.html` and `CutePersonalUse.ttf` to the root of your existing GitHub repository.
 
-## Files
-- `index.html`: live name and width preview.
-- `CutePersonalUse.ttf`: add this only after obtaining a commercial licence for the font.
+The preview uses the supplied Cute font, allows a customer to enter a name, choose 6 or 10 inches wide, and estimates height using the font's visible glyph bounds. It is a proportional estimate, not a substitute for final LightBurn measurement, especially for connected script/welded geometry and any backing shape.
 
-## Publish with GitHub Pages
-1. Upload `index.html` to the root of your public repository.
-2. In the repository, open **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**.
-4. Select branch `main` and folder `/ (root)`, then Save.
-5. Wait for GitHub Pages to publish the site.
-
-The preview currently uses a temporary fallback font. Add the licensed font file named `CutePersonalUse.ttf` to the repository root after commercial permission is obtained.
-
-The displayed height is an estimate based on font metrics. Confirm final cut dimensions in LightBurn before production. Jotform connection and secure field mapping are a later integration step.
+After uploading both files, GitHub Pages will rebuild automatically. The Jotform connection still needs a separate integration step; the preview currently posts its selection to the parent page and shows a confirmation.

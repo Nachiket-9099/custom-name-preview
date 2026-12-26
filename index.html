@@ -5,36 +5,37 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Personalized Name Sign Preview</title>
 <style>
-  @font-face {
-    font-family: "CustomerSignFont";
-    src: url("./CutePersonalUse.ttf") format("truetype");
-    font-display: swap;
-  }
-  :root { color-scheme: light; font-family: Arial, sans-serif; }
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 24px; background: #f4f5f8; color: #20232a; }
-  main { max-width: 720px; margin: 0 auto; background: white; padding: 26px; border-radius: 16px; box-shadow: 0 8px 28px #15223816; }
-  h1 { margin: 0 0 8px; font-size: 26px; }
-  .intro { color: #5d6470; line-height: 1.5; margin: 0 0 24px; }
-  label { display:block; font-weight: 700; margin: 18px 0 8px; }
-  input[type=text] { width:100%; padding:13px 14px; border:1px solid #c9ced8; border-radius:8px; font-size:17px; }
-  .sizes { display:flex; gap:12px; flex-wrap:wrap; }
-  .size-option { flex:1; min-width:130px; border:1px solid #c9ced8; border-radius:9px; padding:12px; display:flex; gap:9px; align-items:center; cursor:pointer; }
-  .preview-wrap { margin-top:22px; padding:18px; border-radius:12px; background:#17191e; color:#fff; }
-  .preview-label { color:#cbd0d9; text-align:center; font-size:12px; letter-spacing:.08em; }
-  .preview-stage { min-height:160px; display:flex; align-items:center; justify-content:center; overflow:hidden; padding:24px 6px 10px; }
-  #previewName { display:inline-block; color:#fff; font-family:"CustomerSignFont", cursive; font-size:100px; line-height:1.15; white-space:nowrap; transform-origin:center center; }
-  .dimensions { text-align:center; color:#f0f2f5; margin-top:8px; font-size:14px; }
-  .note { color:#626a76; font-size:13px; line-height:1.5; margin-top:16px; }
-  .status { font-size:12px; color:#d6dbe4; text-align:center; margin-top:8px; }
-  button { margin-top:20px; width:100%; padding:13px; border:0; border-radius:9px; background:#2463d3; color:white; font-size:16px; font-weight:700; cursor:pointer; }
-  @media(max-width:520px) { body{padding:12px} main{padding:18px} #previewName{font-size:76px} }
+@font-face {
+  font-family: "CuteSign";
+  src: url("./CutePersonalUse.ttf") format("truetype");
+  font-display: swap;
+}
+* { box-sizing: border-box; }
+body { margin:0; padding:22px; background:#f3f4f7; color:#20232a; font-family:Arial,sans-serif; }
+main { max-width:760px; margin:0 auto; padding:28px; background:#fff; border-radius:16px; box-shadow:0 8px 28px #15223816; }
+h1 { margin:0 0 8px; font-size:27px; }
+.intro { margin:0 0 24px; color:#606875; line-height:1.5; }
+label { display:block; margin:18px 0 8px; font-weight:700; }
+input[type=text] { width:100%; padding:13px 14px; border:1px solid #c9ced8; border-radius:8px; font-size:17px; }
+.sizes { display:flex; gap:12px; flex-wrap:wrap; }
+.size-option { flex:1; min-width:150px; display:flex; align-items:center; gap:9px; padding:13px; border:1px solid #c9ced8; border-radius:9px; cursor:pointer; }
+.preview { margin-top:22px; padding:20px; border-radius:12px; background:#101114; color:white; }
+.kicker { text-align:center; color:#d3d6dc; font-size:12px; letter-spacing:.1em; }
+.stage { height:210px; display:flex; align-items:center; justify-content:center; overflow:hidden; padding:20px 8px; }
+#art { display:block; width:100%; height:100%; overflow:visible; }
+#art text { font-family:"CuteSign", cursive; fill:url(#silver); }
+.dimensions { text-align:center; color:#f1f2f4; font-size:14px; margin-top:4px; }
+.font-status { text-align:center; color:#bfc5ce; font-size:12px; margin-top:8px; }
+.note { margin:16px 0 0; color:#626a76; font-size:13px; line-height:1.5; }
+button { width:100%; margin-top:20px; padding:14px; border:0; border-radius:9px; background:#315fca; color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
+button:hover { filter:brightness(1.06); }
+@media(max-width:540px) { body{padding:10px} main{padding:18px} .stage{height:170px} }
 </style>
 </head>
 <body>
 <main>
   <h1>Preview Your Personalized Sign</h1>
-  <p class="intro">Enter your own name and choose the sign width to see an approximate preview.</p>
+  <p class="intro">Enter any name or text and choose your preferred sign width.</p>
 
   <label for="customerName">Name or text for your sign</label>
   <input id="customerName" type="text" maxlength="40" value="Alexandra" placeholder="Type your name">
@@ -45,55 +46,80 @@
     <label class="size-option"><input type="radio" name="width" value="10"> 10 inches wide</label>
   </div>
 
-  <section class="preview-wrap" aria-live="polite">
-    <div class="preview-label">YOUR NAME PREVIEW</div>
-    <div class="preview-stage"><span id="previewName">Alexandra</span></div>
-    <div class="dimensions" id="dimensions">Width: 6 in · Estimated height: calculating…</div>
-    <div class="status" id="fontStatus">Preview uses a temporary fallback font until your commercial font licence is confirmed.</div>
+  <section class="preview" aria-live="polite">
+    <div class="kicker">YOUR NAME PREVIEW</div>
+    <div class="stage">
+      <svg id="art" viewBox="0 0 1000 210" role="img" aria-label="Your personalized name preview">
+        <defs>
+          <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="48%" stop-color="#c9cdd3"/>
+            <stop offset="70%" stop-color="#f7f7f7"/>
+            <stop offset="100%" stop-color="#aeb4bd"/>
+          </linearGradient>
+        </defs>
+        <text id="nameText" x="0" y="0">Alexandra</text>
+      </svg>
+    </div>
+    <div class="dimensions" id="dimensions">Calculating dimensions…</div>
+    <div class="font-status" id="fontStatus">Loading your Cute font…</div>
   </section>
 
-  <p class="note">The selected width is fixed. Height changes with the entered name, font and design. This is an approximate on-screen preview; final cut dimensions will be checked in the design software before production.</p>
+  <p class="note">The selected width is fixed. Height is estimated from the font proportions and changes with the name. Final cut dimensions may vary slightly after checking the connected lettering and backing in LightBurn.</p>
   <button type="button" id="continueBtn">Use this name and size</button>
 </main>
+
 <script>
-const nameInput = document.getElementById('customerName');
-const preview = document.getElementById('previewName');
+const input = document.getElementById('customerName');
+const text = document.getElementById('nameText');
+const svg = document.getElementById('art');
 const dimensions = document.getElementById('dimensions');
 const fontStatus = document.getElementById('fontStatus');
-const canvas = document.createElement('canvas');
-const ctx = canvas.getContext('2d');
 
-function selectedWidth() {
+function widthChoice() {
   return Number(document.querySelector('input[name="width"]:checked').value);
 }
-function updatePreview() {
-  const value = nameInput.value.trim() || 'Your Name';
-  const widthIn = selectedWidth();
-  preview.textContent = value;
-  const family = document.fonts.check('100px CustomerSignFont') ? 'CustomerSignFont' : 'cursive';
-  ctx.font = `100px "${family}"`;
-  const metrics = ctx.measureText(value);
-  const rawWidth = Math.max(metrics.width, 1);
-  const rawHeight = Math.max((metrics.actualBoundingBoxAscent || 75) + (metrics.actualBoundingBoxDescent || 15), 1);
-  const estimatedHeight = widthIn * rawHeight / rawWidth;
-  dimensions.textContent = `Width: ${widthIn} in · Estimated height: ${estimatedHeight.toFixed(2)} in`;
-  const stage = document.querySelector('.preview-stage');
-  const maxPx = Math.max(120, stage.clientWidth - 20);
-  const naturalPx = Math.min(1000, rawWidth);
-  preview.style.transform = `scale(${Math.min(maxPx / naturalPx, 1)})`;
-  fontStatus.textContent = family === 'CustomerSignFont'
-    ? 'Using the supplied custom font.'
-    : 'Custom font not installed yet. Showing a temporary preview font.';
+async function updatePreview() {
+  const value = input.value.trim() || 'Your Name';
+  const selectedWidth = widthChoice();
+  text.textContent = value;
+  try {
+    await document.fonts.load('100px "CuteSign"');
+    await document.fonts.ready;
+  } catch(e) {}
+
+  let box;
+  try { box = text.getBBox(); } catch(e) {}
+  if (!box || !box.width || !box.height) {
+    dimensions.textContent = `Selected width: ${selectedWidth} inches`;
+    fontStatus.textContent = 'Font is loading. Refresh if the preview does not appear.';
+    return;
+  }
+
+  const estimatedHeight = selectedWidth * (box.height / box.width);
+  const marginX = 24;
+  const marginY = 16;
+  const scale = Math.min((1000 - marginX*2) / box.width, (210 - marginY*2) / box.height);
+  const drawnWidth = box.width * scale;
+  const drawnHeight = box.height * scale;
+  const x = (1000 - drawnWidth) / 2 - box.x * scale;
+  const y = (210 - drawnHeight) / 2 - box.y * scale;
+  text.setAttribute('transform', `translate(${x} ${y}) scale(${scale})`);
+  dimensions.textContent = `Width: ${selectedWidth} in · Estimated height: ${estimatedHeight.toFixed(2)} in`;
+  fontStatus.textContent = 'Cute font loaded · Proportional preview';
 }
-nameInput.addEventListener('input', updatePreview);
+input.addEventListener('input', updatePreview);
 document.querySelectorAll('input[name="width"]').forEach(el => el.addEventListener('change', updatePreview));
 document.getElementById('continueBtn').addEventListener('click', () => {
-  const payload = { name: nameInput.value.trim(), widthInches: selectedWidth(), estimatedHeightInches: dimensions.textContent };
-  window.parent.postMessage({ type: 'CUSTOM_SIGN_PREVIEW', payload }, '*');
-  alert(`Selected: ${payload.name || 'No name'} · ${payload.widthInches} inches wide. Connect this preview to your order form in the next setup step.`);
+  const name = input.value.trim();
+  const width = widthChoice();
+  const textHeight = dimensions.textContent.match(/Estimated height: ([0-9.]+)/);
+  const data = { name, widthInches: width, estimatedHeightInches: textHeight ? Number(textHeight[1]) : null };
+  window.parent.postMessage({ type:'CUSTOM_SIGN_PREVIEW', payload:data }, '*');
+  alert(`Selected name: ${name || '(not entered)'}\\nWidth: ${width} inches\\nEstimated height: ${data.estimatedHeightInches ?? 'not available'} inches`);
 });
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(updatePreview);
 window.addEventListener('resize', updatePreview);
+document.fonts.ready.then(updatePreview);
 updatePreview();
 </script>
 </body>
