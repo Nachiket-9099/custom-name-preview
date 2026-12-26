@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Personalized Name Sign Preview</title>
+<style>
+  @font-face {
+    font-family: "CustomerSignFont";
+    src: url("./CutePersonalUse.ttf") format("truetype");
+    font-display: swap;
+  }
+  :root { color-scheme: light; font-family: Arial, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #f4f5f8; color: #20232a; }
+  main { max-width: 720px; margin: 0 auto; background: white; padding: 26px; border-radius: 16px; box-shadow: 0 8px 28px #15223816; }
+  h1 { margin: 0 0 8px; font-size: 26px; }
+  .intro { color: #5d6470; line-height: 1.5; margin: 0 0 24px; }
+  label { display:block; font-weight: 700; margin: 18px 0 8px; }
+  input[type=text] { width:100%; padding:13px 14px; border:1px solid #c9ced8; border-radius:8px; font-size:17px; }
+  .sizes { display:flex; gap:12px; flex-wrap:wrap; }
+  .size-option { flex:1; min-width:130px; border:1px solid #c9ced8; border-radius:9px; padding:12px; display:flex; gap:9px; align-items:center; cursor:pointer; }
+  .preview-wrap { margin-top:22px; padding:18px; border-radius:12px; background:#17191e; color:#fff; }
+  .preview-label { color:#cbd0d9; text-align:center; font-size:12px; letter-spacing:.08em; }
+  .preview-stage { min-height:160px; display:flex; align-items:center; justify-content:center; overflow:hidden; padding:24px 6px 10px; }
+  #previewName { display:inline-block; color:#fff; font-family:"CustomerSignFont", cursive; font-size:100px; line-height:1.15; white-space:nowrap; transform-origin:center center; }
+  .dimensions { text-align:center; color:#f0f2f5; margin-top:8px; font-size:14px; }
+  .note { color:#626a76; font-size:13px; line-height:1.5; margin-top:16px; }
+  .status { font-size:12px; color:#d6dbe4; text-align:center; margin-top:8px; }
+  button { margin-top:20px; width:100%; padding:13px; border:0; border-radius:9px; background:#2463d3; color:white; font-size:16px; font-weight:700; cursor:pointer; }
+  @media(max-width:520px) { body{padding:12px} main{padding:18px} #previewName{font-size:76px} }
+</style>
+</head>
+<body>
+<main>
+  <h1>Preview Your Personalized Sign</h1>
+  <p class="intro">Enter your own name and choose the sign width to see an approximate preview.</p>
+
+  <label for="customerName">Name or text for your sign</label>
+  <input id="customerName" type="text" maxlength="40" value="Alexandra" placeholder="Type your name">
+
+  <label>Choose your sign width</label>
+  <div class="sizes">
+    <label class="size-option"><input type="radio" name="width" value="6" checked> 6 inches wide</label>
+    <label class="size-option"><input type="radio" name="width" value="10"> 10 inches wide</label>
+  </div>
+
+  <section class="preview-wrap" aria-live="polite">
+    <div class="preview-label">YOUR NAME PREVIEW</div>
+    <div class="preview-stage"><span id="previewName">Alexandra</span></div>
+    <div class="dimensions" id="dimensions">Width: 6 in · Estimated height: calculating…</div>
+    <div class="status" id="fontStatus">Preview uses a temporary fallback font until your commercial font licence is confirmed.</div>
+  </section>
+
+  <p class="note">The selected width is fixed. Height changes with the entered name, font and design. This is an approximate on-screen preview; final cut dimensions will be checked in the design software before production.</p>
+  <button type="button" id="continueBtn">Use this name and size</button>
+</main>
+<script>
+const nameInput = document.getElementById('customerName');
+const preview = document.getElementById('previewName');
+const dimensions = document.getElementById('dimensions');
+const fontStatus = document.getElementById('fontStatus');
+const canvas = document.createElement('canvas');
+const ctx = canvas.getContext('2d');
+
+function selectedWidth() {
+  return Number(document.querySelector('input[name="width"]:checked').value);
+}
+function updatePreview() {
+  const value = nameInput.value.trim() || 'Your Name';
+  const widthIn = selectedWidth();
+  preview.textContent = value;
+  const family = document.fonts.check('100px CustomerSignFont') ? 'CustomerSignFont' : 'cursive';
+  ctx.font = `100px "${family}"`;
+  const metrics = ctx.measureText(value);
+  const rawWidth = Math.max(metrics.width, 1);
+  const rawHeight = Math.max((metrics.actualBoundingBoxAscent || 75) + (metrics.actualBoundingBoxDescent || 15), 1);
+  const estimatedHeight = widthIn * rawHeight / rawWidth;
+  dimensions.textContent = `Width: ${widthIn} in · Estimated height: ${estimatedHeight.toFixed(2)} in`;
+  const stage = document.querySelector('.preview-stage');
+  const maxPx = Math.max(120, stage.clientWidth - 20);
+  const naturalPx = Math.min(1000, rawWidth);
+  preview.style.transform = `scale(${Math.min(maxPx / naturalPx, 1)})`;
+  fontStatus.textContent = family === 'CustomerSignFont'
+    ? 'Using the supplied custom font.'
+    : 'Custom font not installed yet. Showing a temporary preview font.';
+}
+nameInput.addEventListener('input', updatePreview);
+document.querySelectorAll('input[name="width"]').forEach(el => el.addEventListener('change', updatePreview));
+document.getElementById('continueBtn').addEventListener('click', () => {
+  const payload = { name: nameInput.value.trim(), widthInches: selectedWidth(), estimatedHeightInches: dimensions.textContent };
+  window.parent.postMessage({ type: 'CUSTOM_SIGN_PREVIEW', payload }, '*');
+  alert(`Selected: ${payload.name || 'No name'} · ${payload.widthInches} inches wide. Connect this preview to your order form in the next setup step.`);
+});
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(updatePreview);
+window.addEventListener('resize', updatePreview);
+updatePreview();
+</script>
+</body>
+</html>
