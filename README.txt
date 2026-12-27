@@ -1,10 +1,17 @@
-UPLOAD ALL FILES IN THIS FOLDER TO THE ROOT OF YOUR GITHUB REPOSITORY.
-Updates:
-- Width options: 6, 10, 12, 16, 18, 24 and 30 inches.
-- Customer text is uniformly scaled to the selected width using the loaded custom font.
-- Estimated height is recalculated from the rendered font proportions.
-- Drag lettering with mouse or touch to position it on the wall.
-- Living-room image replaced with a clean blank wall, without baked-in lettering.
-- Keep index.html, CutePersonalUse.ttf and all four PNG backgrounds together.
+UPLOAD ALL FILES IN THIS FOLDER TO THE ROOT OF YOUR GITHUB REPOSITORY AND REPLACE THE OLD FILES.
 
-Note: This is an illustrative browser preview. LightBurn may produce slightly different vector dimensions. Verify final dimensions in LightBurn before cutting.
+Updates:
+- The previous arbitrary 50-inch scaling has been removed.
+- The lettering width is scaled using room-specific visual reference objects:
+  * Bedroom: queen bed, assumed 60 inches wide.
+  * Dining room: dining table, assumed 72 inches wide.
+  * Entrance: door, assumed 36 inches wide.
+  * Living room: sofa, assumed 84 inches wide.
+- X-axis width ruler and Y-axis height ruler are drawn on every scene.
+- Bedroom and dining room backgrounds are clean and contain no baked-in lettering or rulers.
+- Existing clean entrance and living room backgrounds are retained.
+- Customer can drag the name around the wall with mouse or touch.
+- The displayed height is calculated from the actual loaded font's width-to-height ratio.
+
+IMPORTANT ACCURACY NOTE:
+The room backgrounds are illustrative generated scenes. Furniture dimensions and perspective vary, so the in-room size is a visual estimate, not a calibrated photograph or engineering measurement. Use LightBurn to confirm final vector width and height before cutting. For highest accuracy, replace the room backgrounds with photos of your own room containing an object of known measured dimensions.
