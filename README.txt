@@ -1,17 +1,13 @@
 UPLOAD ALL FILES IN THIS FOLDER TO THE ROOT OF YOUR GITHUB REPOSITORY AND REPLACE THE OLD FILES.
 
-Updates:
-- The previous arbitrary 50-inch scaling has been removed.
-- The lettering width is scaled using room-specific visual reference objects:
-  * Bedroom: queen bed, assumed 60 inches wide.
-  * Dining room: dining table, assumed 72 inches wide.
-  * Entrance: door, assumed 36 inches wide.
-  * Living room: sofa, assumed 84 inches wide.
-- X-axis width ruler and Y-axis height ruler are drawn on every scene.
-- Bedroom and dining room backgrounds are clean and contain no baked-in lettering or rulers.
-- Existing clean entrance and living room backgrounds are retained.
-- Customer can drag the name around the wall with mouse or touch.
-- The displayed height is calculated from the actual loaded font's width-to-height ratio.
+Version 4 corrections:
+- Height estimate calibrated against the supplied LightBurn screenshot for Alexandra: 10.0000 in wide x 1.9530 in high.
+- The browser's CSS line-box height is no longer used without calibration.
+- Measurement axes are now drawn as an L around the sign preview: vertical height axis to the left and horizontal width axis below the lettering, following the user's red-marked layout.
+- X-axis labels show 6-inch increments; Y-axis labels show 6, 10, 14, 18 and 22 inches.
+- Axes follow the sign when the customer drags it and update when width or name changes.
+- Existing four room scenes, colour options, size choices and drag behavior are retained.
 
-IMPORTANT ACCURACY NOTE:
-The room backgrounds are illustrative generated scenes. Furniture dimensions and perspective vary, so the in-room size is a visual estimate, not a calibrated photograph or engineering measurement. Use LightBurn to confirm final vector width and height before cutting. For highest accuracy, replace the room backgrounds with photos of your own room containing an object of known measured dimensions.
+ACCURACY:
+The 1.953-inch height calibration is based on the supplied LightBurn dimensions for the word Alexandra in the installed Cute Personal Use font at 10 inches wide. Different names can have different letter-height proportions. Final width and height must be checked in LightBurn before cutting.
+Room photographs are illustrative, not calibrated measuring surfaces.
