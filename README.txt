@@ -1,5 +1,5 @@
-UPLOAD INSTRUCTIONS
-Upload these files to the ROOT of your existing GitHub repository:
+UPLOAD THE CONTENTS OF THIS FOLDER TO THE ROOT OF YOUR GITHUB REPOSITORY.
+Keep these files together:
 index.html
 CutePersonalUse.ttf
 bedroom.png
@@ -7,9 +7,4 @@ dining.png
 entryway.png
 living.png
 
-GitHub: Add file > Upload files > select all six files > Commit changes.
-Upload the files inside this folder, not the folder itself.
-
-This includes four preset illustrative room scenes, customer-entered names, 6-inch and 10-inch widths, colour preview, and an estimated height. Final dimensions must be checked in LightBurn.
-
-Secure admin uploads and live Jotform submission are not included yet. They require backend authentication and a separate integration. Never publish passwords or API keys in this public repository.
+The preview now scales the entered name based on selected width (6, 10, 12, 16, 18, 24 or 30 inches). Entrance background has a blank wall so only the customer's entered name is displayed. The height is still an estimate and must be checked in LightBurn. This is not yet connected to Jotform or a secure admin upload panel.
