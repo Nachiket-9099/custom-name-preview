@@ -1,10 +1,10 @@
-UPLOAD THE CONTENTS OF THIS FOLDER TO THE ROOT OF YOUR GITHUB REPOSITORY.
-Keep these files together:
-index.html
-CutePersonalUse.ttf
-bedroom.png
-dining.png
-entryway.png
-living.png
+UPLOAD ALL FILES IN THIS FOLDER TO THE ROOT OF YOUR GITHUB REPOSITORY.
+Updates:
+- Width options: 6, 10, 12, 16, 18, 24 and 30 inches.
+- Customer text is uniformly scaled to the selected width using the loaded custom font.
+- Estimated height is recalculated from the rendered font proportions.
+- Drag lettering with mouse or touch to position it on the wall.
+- Living-room image replaced with a clean blank wall, without baked-in lettering.
+- Keep index.html, CutePersonalUse.ttf and all four PNG backgrounds together.
 
-The preview now scales the entered name based on selected width (6, 10, 12, 16, 18, 24 or 30 inches). Entrance background has a blank wall so only the customer's entered name is displayed. The height is still an estimate and must be checked in LightBurn. This is not yet connected to Jotform or a secure admin upload panel.
+Note: This is an illustrative browser preview. LightBurn may produce slightly different vector dimensions. Verify final dimensions in LightBurn before cutting.

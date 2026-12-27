@@ -6,48 +6,59 @@ h1{margin:0 0 8px;font-size:28px}.sub{color:#5e6673;line-height:1.5;margin:0 0 2
 .row{display:grid;grid-template-columns:1fr 1fr;gap:18px}.choices{display:flex;gap:10px;flex-wrap:wrap}.choice{border:1px solid #cbd0d8;border-radius:9px;padding:12px 15px;cursor:pointer;font-weight:600}.choice input{margin-right:8px}
 .scene-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 12px}.scene-tabs button{border:1px solid #cbd0d8;background:white;border-radius:20px;padding:9px 14px;cursor:pointer;font-weight:600}.scene-tabs button.active{background:#202a3a;color:white;border-color:#202a3a}
 .scene{position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;border-radius:13px;background:#ddd}.scene img{width:100%;height:100%;object-fit:cover;display:block}
-.overlay{position:absolute;left:50%;top:37%;transform:translate(-50%,-50%);width:var(--sign-width,36%);text-align:center;pointer-events:none}
-#signText{font-family:CuteSign,cursive;font-size:100px;line-height:1;white-space:nowrap;display:inline-block;max-width:none;width:max-content;transform-origin:center center;text-shadow:0 2px 2px #0003}
+.overlay{position:absolute;left:50%;top:37%;transform:translate(-50%,-50%);width:max-content;max-width:none;text-align:center;cursor:move;touch-action:none;user-select:none;z-index:3}
+#signText{font-family:CuteSign,cursive;font-size:100px;line-height:1;white-space:nowrap;display:inline-block;width:max-content;max-width:none;transform-origin:center center;text-shadow:0 2px 2px #0003}
 .measure{position:absolute;left:50%;top:calc(37% + 48px);transform:translateX(-50%);background:#ffffffdc;padding:5px 10px;border-radius:5px;font-size:clamp(11px,1.5vw,15px);font-weight:700;color:#171717;white-space:nowrap}
 .size-line{position:absolute;left:50%;top:calc(37% - 48px);height:96px;border-left:2px dashed #222;opacity:.8}
 .info{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.pill{background:#f0f3f7;border-radius:8px;padding:9px 12px;font-size:14px}.note{font-size:13px;color:#666;line-height:1.5;margin-top:15px}
 .submit{margin-top:18px;width:100%;border:0;border-radius:9px;padding:14px;background:#315fca;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
 @media(max-width:650px){body{padding:10px}main{padding:16px}.row{grid-template-columns:1fr}.scene{aspect-ratio:4/3}.overlay{top:35%}.measure{top:calc(35% + 40px)}.size-line{top:calc(35% - 40px);height:80px}}
 </style></head><body><main>
-<h1>Preview Your Personalized Sign</h1><p class="sub">Type your name, choose a width and see an approximate preview in a room setting.</p>
+<h1>Preview Your Personalized Sign</h1><p class="sub">Type your name, choose a width and colour, then drag the lettering anywhere on the wall.</p>
 <label for="name">Name or text for your sign</label><input id="name" type="text" maxlength="30" value="Alexandra" placeholder="Enter any name">
 <div class="row"><div><label>Choose sign width</label><div class="choices"><label class="choice"><input type="radio" name="width" value="6" checked>6 inches</label><label class="choice"><input type="radio" name="width" value="10">10 inches</label><label class="choice"><input type="radio" name="width" value="12">12 inches</label><label class="choice"><input type="radio" name="width" value="16">16 inches</label><label class="choice"><input type="radio" name="width" value="18">18 inches</label><label class="choice"><input type="radio" name="width" value="24">24 inches</label><label class="choice"><input type="radio" name="width" value="30">30 inches</label></div></div>
 <div><label>Preview lettering colour</label><div class="choices"><label class="choice"><input type="radio" name="colour" value="#171717" checked>Black</label><label class="choice"><input type="radio" name="colour" value="#e5e5e5">Silver</label><label class="choice"><input type="radio" name="colour" value="#ffffff">White</label></div></div></div>
 <label>Choose a background</label><div class="scene-tabs"><button class="active" data-scene="bedroom">Bedroom</button><button data-scene="dining">Dining room</button><button data-scene="entryway">Entrance</button><button data-scene="living">Living room</button></div>
-<div class="scene"><img id="sceneImage" src="./bedroom.png" alt="Bedroom wall mockup"><div class="overlay"><span id="signText">Alexandra</span></div><div class="size-line"></div><div class="measure" id="measure">6 inches wide</div></div>
+<div class="scene"><img id="sceneImage" src="./bedroom.png" alt="Bedroom wall mockup"><div class="overlay" id="overlay"><span id="signText">Alexandra</span></div><div class="size-line" id="sizeLine"></div><div class="measure" id="measure">6 inches wide</div></div>
 <div class="info"><div class="pill" id="widthInfo">Selected width: 6 in</div><div class="pill" id="heightInfo">Estimated height: calculating…</div></div>
-<p class="note">Room scenes are illustrative mockups, not calibrated photographs. The width selection is fixed. Height is estimated from the font and name. Perspective, mounting position, welded connections and backing can change final dimensions. Confirm final cut measurements in LightBurn.</p>
+<p class="note">Drag the lettering to position it on the wall. Room scenes are illustrative mockups, not calibrated photographs. The selected width is scaled proportionally using the loaded font. Height is an on-screen estimate only. Confirm exact cut dimensions, including welded connections and backing, in LightBurn before production.</p>
 <button class="submit" id="continue">Use this name and size</button></main>
 <script>
 const nameInput=document.getElementById('name'),sign=document.getElementById('signText'),img=document.getElementById('sceneImage');
-const measure=document.getElementById('measure'),widthInfo=document.getElementById('widthInfo'),heightInfo=document.getElementById('heightInfo');
-const scenes={bedroom:'./bedroom.png',dining:'./dining.png',entryway:'./entryway.png',living:'./living.png'};let estimatedHeight=0;
+const overlay=document.getElementById('overlay'),scene=document.querySelector('.scene');
+const measure=document.getElementById('measure'),sizeLine=document.getElementById('sizeLine');
+const widthInfo=document.getElementById('widthInfo'),heightInfo=document.getElementById('heightInfo');
+const scenes={bedroom:'./bedroom.png',dining:'./dining.png',entryway:'./entryway.png',living:'./living.png'};
+let estimatedHeight=0,drag={active:false,left:50,top:37};
 function width(){return Number(document.querySelector('input[name=width]:checked').value)}
 function update(){
  const n=nameInput.value.trim()||'Your Name';sign.textContent=n;
- const w=width();
- measure.textContent=w+' inches wide';widthInfo.textContent='Selected width: '+w+' in';
+ const w=width();measure.textContent=w+' inches wide';widthInfo.textContent='Selected width: '+w+' in';
  sign.style.color=document.querySelector('input[name=colour]:checked').value;
- const sceneBox=document.querySelector('.scene');
- const targetWidth=sceneBox.clientWidth*(w/50);
- document.querySelector('.overlay').style.setProperty('--sign-width',(w/50*100)+'%');
- const fontPx=100;
- const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
- ctx.font=fontPx+'px CuteSign';
- const naturalWidth=Math.max(ctx.measureText(n).width,1);
- const fontSize=fontPx*(targetWidth/naturalWidth);
- sign.style.fontSize=fontSize+'px';
- const measuredHeight=fontSize*0.72;
- estimatedHeight=w*(measuredHeight/targetWidth);
+ const sceneWidth=scene.clientWidth;if(!sceneWidth)return;
+ sign.style.transform='scale(1)';sign.style.fontSize='100px';
+ const natural=sign.getBoundingClientRect();
+ const targetWidth=sceneWidth*(w/50);
+ const scale=targetWidth/Math.max(natural.width,1);
+ sign.style.transform='scale('+scale+')';
+ estimatedHeight=(natural.height*scale)/(sceneWidth/50);
  heightInfo.textContent='Estimated height: '+estimatedHeight.toFixed(2)+' in';
+ overlay.style.left=drag.left+'%';overlay.style.top=drag.top+'%';
+ sizeLine.style.left=drag.left+'%';sizeLine.style.top=(drag.top-5)+'%';sizeLine.style.height='10%';
+ measure.style.left=drag.left+'%';measure.style.top=(drag.top+5)+'%';
 }
-nameInput.addEventListener('input',update);document.querySelectorAll('input').forEach(x=>x.addEventListener('change',update));
-document.querySelectorAll('.scene-tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.scene-tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');img.src=scenes[b.dataset.scene];img.alt=b.textContent+' wall mockup'}));
+function moveSign(e){
+ if(!drag.active)return;const r=scene.getBoundingClientRect();
+ drag.left=Math.max(8,Math.min(92,((e.clientX-r.left)/r.width)*100));
+ drag.top=Math.max(8,Math.min(88,((e.clientY-r.top)/r.height)*100));update();
+}
+overlay.addEventListener('pointerdown',e=>{drag.active=true;overlay.setPointerCapture(e.pointerId)});
+overlay.addEventListener('pointermove',moveSign);
+overlay.addEventListener('pointerup',()=>drag.active=false);
+overlay.addEventListener('pointercancel',()=>drag.active=false);
+nameInput.addEventListener('input',update);
+document.querySelectorAll('input').forEach(x=>x.addEventListener('change',update));
+document.querySelectorAll('.scene-tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.scene-tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');img.src=scenes[b.dataset.scene];img.alt=b.textContent+' wall mockup';update()}));
 document.getElementById('continue').addEventListener('click',()=>{const payload={name:nameInput.value.trim(),widthInches:width(),estimatedHeightInches:Number(estimatedHeight.toFixed(2)),scene:document.querySelector('.scene-tabs .active').dataset.scene,colour:document.querySelector('input[name=colour]:checked').value};window.parent.postMessage({type:'CUSTOM_SIGN_PREVIEW',payload},'*');alert('Preview selection:\\nName: '+payload.name+'\\nWidth: '+payload.widthInches+' inches\\nEstimated height: '+payload.estimatedHeightInches+' inches\\nBackground: '+payload.scene)});
-document.fonts.ready.then(update);window.addEventListener("resize",update);update();
+document.fonts.load('100px CuteSign').then(update);window.addEventListener('resize',update);window.addEventListener('load',update);update();
 </script></body></html>
