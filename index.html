@@ -17,7 +17,7 @@ h1{margin:0 0 8px;font-size:28px}.sub{color:#5e6673;line-height:1.5;margin:0 0 2
 <h1>Preview Your Personalized Sign</h1><p class="sub">Type your name, choose a width and colour, then drag the lettering anywhere on the wall.</p>
 <label for="name">Name or text for your sign</label><input id="name" type="text" maxlength="30" value="Alexandra" placeholder="Enter any name">
 <div class="row"><div><label>Choose sign width</label><div class="choices"><label class="choice"><input type="radio" name="width" value="6" checked>6 inches</label><label class="choice"><input type="radio" name="width" value="10">10 inches</label><label class="choice"><input type="radio" name="width" value="12">12 inches</label><label class="choice"><input type="radio" name="width" value="16">16 inches</label><label class="choice"><input type="radio" name="width" value="18">18 inches</label><label class="choice"><input type="radio" name="width" value="24">24 inches</label><label class="choice"><input type="radio" name="width" value="30">30 inches</label></div></div>
-<div><label>Preview lettering colour</label><div class="choices"><label class="choice"><input type="radio" name="colour" value="#171717" checked>Black</label><label class="choice"><input type="radio" name="colour" value="#e5e5e5">Silver</label><label class="choice"><input type="radio" name="colour" value="#ffffff">White</label></div></div></div>
+<div><label>Choose lettering colour</label><div class="choices"><label class="choice"><input type="radio" name="colour" value="#d62828" checked>Red</label><label class="choice"><input type="radio" name="colour" value="#2563eb">Blue</label><label class="choice"><input type="radio" name="colour" value="#b88755">No colour (natural wood)</label><label class="choice"><input type="radio" name="colour" value="#d4af37">Golden</label></div></div></div>
 <label>Choose a background</label><div class="scene-tabs"><button class="active" data-scene="bedroom">Bedroom</button><button data-scene="dining">Dining room</button><button data-scene="entryway">Entrance</button><button data-scene="living">Living room</button></div>
 <label class="axis-toggle" style="display:flex;align-items:center;gap:9px;font-weight:600;margin:10px 0 12px"><input id="rulerFollowsSign" type="checkbox"> Move X and Y axes together with the lettering</label><div class="scene"><img id="sceneImage" src="./bedroom.png" alt="Bedroom wall mockup"><svg id="ruler" class="ruler" aria-hidden="true"></svg><div class="overlay" id="overlay"><span id="signText">Alexandra</span></div><div class="size-line" id="sizeLine"></div><div class="measure" id="measure">6 inches wide</div></div>
 <div class="info"><div class="pill" id="widthInfo">Selected width: 6 in</div><div class="pill" id="heightInfo">Estimated height: calculating…</div></div>
@@ -32,13 +32,12 @@ const scenes={bedroom:'./bedroom.png',dining:'./dining.png',entryway:'./entryway
 /* Reference-object widths in source-image pixels and real-world inches.
    These values are approximate because each room image has perspective. */
 const roomScale={
- bedroom:{pixels:1070,inches:60,axisX:0.18,axisY:0.79},
- dining:{pixels:930,inches:72,axisX:0.18,axisY:0.78},
- entryway:{pixels:430,inches:36,axisX:0.43,axisY:0.78},
- living:{pixels:1240,inches:84,axisX:0.18,axisY:0.78}
+ bedroom:{pixels:1070,inches:60,axisX:0.23,axisY:0.56},
+ dining:{pixels:930,inches:72,axisX:0.26,axisY:0.57},
+ entryway:{pixels:430,inches:36,axisX:0.32,axisY:0.57},
+ living:{pixels:1240,inches:84,axisX:0.17,axisY:0.56}
 };
 let estimatedHeight=0,drag={active:false,left:50,top:35};
-let fixedRulerAnchor=null;
 const rulerFollowsSign=document.getElementById('rulerFollowsSign');
 function width(){return Number(document.querySelector('input[name=width]:checked').value)}
 function activeScene(){return document.querySelector('.scene-tabs .active').dataset.scene}
@@ -46,14 +45,11 @@ function drawRuler(ppi){
  const W=scene.clientWidth,H=scene.clientHeight;
  const sr=sign.getBoundingClientRect(),cr=scene.getBoundingClientRect();
  const signLeft=sr.left-cr.left, signBottom=sr.bottom-cr.top;
- // Default: keep the rulers fixed on the wall. Optional checkbox makes them follow the lettering.
- if(rulerFollowsSign.checked || !fixedRulerAnchor){
-   const next={x:Math.max(42,signLeft-2*ppi),y:Math.min(H-48,signBottom+1.5*ppi)};
-   if(rulerFollowsSign.checked) fixedRulerAnchor=next;
-   else if(!fixedRulerAnchor) fixedRulerAnchor=next;
- }
- const x0=rulerFollowsSign.checked ? Math.max(42,signLeft-2*ppi) : fixedRulerAnchor.x;
- const y0=rulerFollowsSign.checked ? Math.min(H-48,signBottom+1.5*ppi) : fixedRulerAnchor.y;
+ // Default ruler positions follow the customer's suggested red L-mark on each room.
+ // When enabled, the rulers instead follow the lettering as it is dragged.
+ const room=roomScale[activeScene()];
+ const x0=rulerFollowsSign.checked ? Math.max(42,signLeft-2*ppi) : room.axisX*W;
+ const y0=rulerFollowsSign.checked ? Math.min(H-48,signBottom+1.5*ppi) : room.axisY*H;
  const xEnd=Math.min(W-22,x0+48*ppi);
  const yTop=Math.max(26,y0-22*ppi);
  let s=`<line x1="${x0}" y1="${y0}" x2="${xEnd}" y2="${y0}" stroke="#202020" stroke-width="2" opacity=".9"/>`;
@@ -101,12 +97,11 @@ overlay.addEventListener('pointermove',moveSign);
 overlay.addEventListener('pointerup',()=>drag.active=false);
 overlay.addEventListener('pointercancel',()=>drag.active=false);
 rulerFollowsSign.addEventListener('change',()=>{
- if(!rulerFollowsSign.checked) fixedRulerAnchor=null;
  update();
 });
 nameInput.addEventListener('input',update);
 document.querySelectorAll('input').forEach(x=>x.addEventListener('change',update));
-document.querySelectorAll('.scene-tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.scene-tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');img.src=scenes[b.dataset.scene];img.alt=b.textContent+' wall mockup';fixedRulerAnchor=null;update()}));
-document.getElementById('continue').addEventListener('click',()=>{const payload={name:nameInput.value.trim(),widthInches:width(),estimatedHeightInches:Number(estimatedHeight.toFixed(2)),scene:activeScene(),colour:document.querySelector('input[name=colour]:checked').value};window.parent.postMessage({type:'CUSTOM_SIGN_PREVIEW',payload},'*');alert('Preview selection:\\nName: '+payload.name+'\\nWidth: '+payload.widthInches+' inches\\nEstimated height: '+payload.estimatedHeightInches+' inches\\nBackground: '+payload.scene)});
+document.querySelectorAll('.scene-tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.scene-tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');img.src=scenes[b.dataset.scene];img.alt=b.textContent+' wall mockup';update()}));
+document.getElementById('continue').addEventListener('click',()=>{const selectedColour=document.querySelector('input[name=colour]:checked');const payload={name:nameInput.value.trim(),widthInches:width(),estimatedHeightInches:Number(estimatedHeight.toFixed(2)),scene:activeScene(),colour:selectedColour.value,colourName:selectedColour.parentElement.textContent.trim()};window.parent.postMessage({type:'CUSTOM_SIGN_PREVIEW',payload},'*');alert('Preview selection:\\nName: '+payload.name+'\\nWidth: '+payload.widthInches+' inches\\nEstimated height: '+payload.estimatedHeightInches+' inches\\nBackground: '+payload.scene)});
 document.fonts.load('100px CuteSign').then(update);img.addEventListener('load',update);window.addEventListener('resize',update);window.addEventListener('load',update);update();
 </script></body></html>
