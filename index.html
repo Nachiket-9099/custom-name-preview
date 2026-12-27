@@ -5,7 +5,7 @@
 h1{margin:0 0 8px;font-size:28px}.sub{color:#5e6673;line-height:1.5;margin:0 0 22px}label{display:block;font-weight:700;margin:17px 0 8px}input[type=text]{width:100%;padding:13px;border:1px solid #cbd0d8;border-radius:9px;font-size:17px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:18px}.choices{display:flex;gap:10px;flex-wrap:wrap}.choice{border:1px solid #cbd0d8;border-radius:9px;padding:12px 15px;cursor:pointer;font-weight:600}.choice input{margin-right:8px}
 .scene-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 12px}.scene-tabs button{border:1px solid #cbd0d8;background:white;border-radius:20px;padding:9px 14px;cursor:pointer;font-weight:600}.scene-tabs button.active{background:#202a3a;color:white;border-color:#202a3a}
-.scene{position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;border-radius:13px;background:#ddd}.scene img{width:100%;height:100%;object-fit:cover;display:block}.ruler{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
+.axis-toggle input{width:18px;height:18px;accent-color:#315fca}.scene{position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;border-radius:13px;background:#ddd}.scene img{width:100%;height:100%;object-fit:cover;display:block}.ruler{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
 .overlay{position:absolute;left:50%;top:37%;transform:translate(-50%,-50%);width:max-content;max-width:none;text-align:center;cursor:move;touch-action:none;user-select:none;z-index:3}
 #signText{font-family:CuteSign,cursive;font-size:100px;line-height:1;white-space:nowrap;display:inline-block;width:max-content;max-width:none;transform-origin:center center;text-shadow:0 2px 2px #0003}
 .measure{position:absolute;left:50%;top:calc(37% + 48px);transform:translateX(-50%);background:#ffffffdc;padding:5px 10px;border-radius:5px;font-size:clamp(11px,1.5vw,15px);font-weight:700;color:#171717;white-space:nowrap}
@@ -19,7 +19,7 @@ h1{margin:0 0 8px;font-size:28px}.sub{color:#5e6673;line-height:1.5;margin:0 0 2
 <div class="row"><div><label>Choose sign width</label><div class="choices"><label class="choice"><input type="radio" name="width" value="6" checked>6 inches</label><label class="choice"><input type="radio" name="width" value="10">10 inches</label><label class="choice"><input type="radio" name="width" value="12">12 inches</label><label class="choice"><input type="radio" name="width" value="16">16 inches</label><label class="choice"><input type="radio" name="width" value="18">18 inches</label><label class="choice"><input type="radio" name="width" value="24">24 inches</label><label class="choice"><input type="radio" name="width" value="30">30 inches</label></div></div>
 <div><label>Preview lettering colour</label><div class="choices"><label class="choice"><input type="radio" name="colour" value="#171717" checked>Black</label><label class="choice"><input type="radio" name="colour" value="#e5e5e5">Silver</label><label class="choice"><input type="radio" name="colour" value="#ffffff">White</label></div></div></div>
 <label>Choose a background</label><div class="scene-tabs"><button class="active" data-scene="bedroom">Bedroom</button><button data-scene="dining">Dining room</button><button data-scene="entryway">Entrance</button><button data-scene="living">Living room</button></div>
-<div class="scene"><img id="sceneImage" src="./bedroom.png" alt="Bedroom wall mockup"><svg id="ruler" class="ruler" aria-hidden="true"></svg><div class="overlay" id="overlay"><span id="signText">Alexandra</span></div><div class="size-line" id="sizeLine"></div><div class="measure" id="measure">6 inches wide</div></div>
+<label class="axis-toggle" style="display:flex;align-items:center;gap:9px;font-weight:600;margin:10px 0 12px"><input id="rulerFollowsSign" type="checkbox"> Move X and Y axes together with the lettering</label><div class="scene"><img id="sceneImage" src="./bedroom.png" alt="Bedroom wall mockup"><svg id="ruler" class="ruler" aria-hidden="true"></svg><div class="overlay" id="overlay"><span id="signText">Alexandra</span></div><div class="size-line" id="sizeLine"></div><div class="measure" id="measure">6 inches wide</div></div>
 <div class="info"><div class="pill" id="widthInfo">Selected width: 6 in</div><div class="pill" id="heightInfo">Estimated height: calculating…</div></div>
 <p class="note">Drag the lettering to position it on the wall. Room sizes are estimated using familiar reference objects: a 60-inch queen bed, a 72-inch dining table, a 36-inch entry door and an 84-inch sofa. Perspective and generated room photography can affect the visual estimate. The X and Y rulers are illustrative guides, not a substitute for measuring the finished sign. Confirm exact cut dimensions in LightBurn.</p>
 <button class="submit" id="continue">Use this name and size</button></main>
@@ -38,15 +38,22 @@ const roomScale={
  living:{pixels:1240,inches:84,axisX:0.18,axisY:0.78}
 };
 let estimatedHeight=0,drag={active:false,left:50,top:35};
+let fixedRulerAnchor=null;
+const rulerFollowsSign=document.getElementById('rulerFollowsSign');
 function width(){return Number(document.querySelector('input[name=width]:checked').value)}
 function activeScene(){return document.querySelector('.scene-tabs .active').dataset.scene}
 function drawRuler(ppi){
  const W=scene.clientWidth,H=scene.clientHeight;
  const sr=sign.getBoundingClientRect(),cr=scene.getBoundingClientRect();
  const signLeft=sr.left-cr.left, signBottom=sr.bottom-cr.top;
- // Put the vertical axis just to the left of the lettering and the horizontal axis just below it.
- const x0=Math.max(42,signLeft-2*ppi);
- const y0=Math.min(H-48,signBottom+1.5*ppi);
+ // Default: keep the rulers fixed on the wall. Optional checkbox makes them follow the lettering.
+ if(rulerFollowsSign.checked || !fixedRulerAnchor){
+   const next={x:Math.max(42,signLeft-2*ppi),y:Math.min(H-48,signBottom+1.5*ppi)};
+   if(rulerFollowsSign.checked) fixedRulerAnchor=next;
+   else if(!fixedRulerAnchor) fixedRulerAnchor=next;
+ }
+ const x0=rulerFollowsSign.checked ? Math.max(42,signLeft-2*ppi) : fixedRulerAnchor.x;
+ const y0=rulerFollowsSign.checked ? Math.min(H-48,signBottom+1.5*ppi) : fixedRulerAnchor.y;
  const xEnd=Math.min(W-22,x0+48*ppi);
  const yTop=Math.max(26,y0-22*ppi);
  let s=`<line x1="${x0}" y1="${y0}" x2="${xEnd}" y2="${y0}" stroke="#202020" stroke-width="2" opacity=".9"/>`;
@@ -93,9 +100,13 @@ overlay.addEventListener('pointerdown',e=>{drag.active=true;overlay.setPointerCa
 overlay.addEventListener('pointermove',moveSign);
 overlay.addEventListener('pointerup',()=>drag.active=false);
 overlay.addEventListener('pointercancel',()=>drag.active=false);
+rulerFollowsSign.addEventListener('change',()=>{
+ if(!rulerFollowsSign.checked) fixedRulerAnchor=null;
+ update();
+});
 nameInput.addEventListener('input',update);
 document.querySelectorAll('input').forEach(x=>x.addEventListener('change',update));
-document.querySelectorAll('.scene-tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.scene-tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');img.src=scenes[b.dataset.scene];img.alt=b.textContent+' wall mockup';update()}));
+document.querySelectorAll('.scene-tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.scene-tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');img.src=scenes[b.dataset.scene];img.alt=b.textContent+' wall mockup';fixedRulerAnchor=null;update()}));
 document.getElementById('continue').addEventListener('click',()=>{const payload={name:nameInput.value.trim(),widthInches:width(),estimatedHeightInches:Number(estimatedHeight.toFixed(2)),scene:activeScene(),colour:document.querySelector('input[name=colour]:checked').value};window.parent.postMessage({type:'CUSTOM_SIGN_PREVIEW',payload},'*');alert('Preview selection:\\nName: '+payload.name+'\\nWidth: '+payload.widthInches+' inches\\nEstimated height: '+payload.estimatedHeightInches+' inches\\nBackground: '+payload.scene)});
 document.fonts.load('100px CuteSign').then(update);img.addEventListener('load',update);window.addEventListener('resize',update);window.addEventListener('load',update);update();
 </script></body></html>

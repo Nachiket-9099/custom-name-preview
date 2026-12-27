@@ -1,13 +1,13 @@
 UPLOAD ALL FILES IN THIS FOLDER TO THE ROOT OF YOUR GITHUB REPOSITORY AND REPLACE THE OLD FILES.
 
-Version 4 corrections:
-- Height estimate calibrated against the supplied LightBurn screenshot for Alexandra: 10.0000 in wide x 1.9530 in high.
-- The browser's CSS line-box height is no longer used without calibration.
-- Measurement axes are now drawn as an L around the sign preview: vertical height axis to the left and horizontal width axis below the lettering, following the user's red-marked layout.
-- X-axis labels show 6-inch increments; Y-axis labels show 6, 10, 14, 18 and 22 inches.
-- Axes follow the sign when the customer drags it and update when width or name changes.
-- Existing four room scenes, colour options, size choices and drag behavior are retained.
+Version 5 changes:
+- Added a checkbox: "Move X and Y axes together with the lettering".
+- Checkbox OFF by default: the X and Y rulers stay fixed on the wall when the customer drags the name or changes its text/width.
+- Checkbox ON: both rulers move with the lettering as one measurement guide.
+- When changing room backgrounds, the fixed ruler is re-positioned for that room.
+- Keeps the LightBurn height calibration from version 4 and the existing four room backgrounds.
 
-ACCURACY:
-The 1.953-inch height calibration is based on the supplied LightBurn dimensions for the word Alexandra in the installed Cute Personal Use font at 10 inches wide. Different names can have different letter-height proportions. Final width and height must be checked in LightBurn before cutting.
-Room photographs are illustrative, not calibrated measuring surfaces.
+To test:
+1. Leave the checkbox unchecked and drag the name. The rulers should stay in place.
+2. Check the box and drag the name. The rulers should follow it.
+3. Uncheck it again. The rulers stay fixed in their current wall position.
