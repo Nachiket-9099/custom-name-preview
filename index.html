@@ -37,7 +37,7 @@ const roomScale={
  entryway:{pixels:430,inches:36,axisX:0.32,axisY:0.57},
  living:{pixels:1240,inches:84,axisX:0.17,axisY:0.56}
 };
-let estimatedHeight=0,drag={active:false,left:50,top:35};
+let estimatedHeight=0,drag={active:false,left:50,top:35},fontReady=false;
 const metricCanvas=document.createElement('canvas'),metricContext=metricCanvas.getContext('2d');
 const rulerFollowsSign=document.getElementById('rulerFollowsSign');
 function width(){return Number(document.querySelector('input[name=width]:checked').value)}
@@ -70,6 +70,7 @@ function drawRuler(ppi){
  ruler.setAttribute('viewBox',`0 0 ${W} ${H}`);ruler.innerHTML=s;
 }
 function update(){
+ if(!fontReady){heightInfo.textContent='Estimated height: loading font…';return;}
  const n=nameInput.value.trim()||'Your Name';sign.textContent=n;
  const w=width();measure.textContent=w+' inches wide';widthInfo.textContent='Selected width: '+w+' in';
  const chosenColour=document.querySelector('input[name=colour]:checked').value;
@@ -78,8 +79,8 @@ function update(){
  const sc=roomScale[activeScene()];
  const ppi=(sc.pixels/sc.inches)*(W/1536);
  // Use the font's actual visible outline bounds, not the browser's line box or advance width.
- // This matches LightBurn's selected-object bounding box for this font. The calibration is
- // validated against LightBurn: Nachiket, 24.0000 in wide x 5.7373 in high.
+ // This measures the visible glyph outline bounds using the exact uploaded TTF.
+ // The font was checked against six LightBurn SVG exports at 24 inches wide.
  const fontSize=100;
  metricContext.font=`${fontSize}px CuteSign`;
  const metrics=metricContext.measureText(n);
@@ -90,7 +91,7 @@ function update(){
  sign.style.fontSize=fontSize+'px';
  sign.style.transform='scale('+scale+')';
  estimatedHeight=(outlineHeight/Math.max(outlineWidth,1))*w;
- heightInfo.textContent='Estimated height: '+estimatedHeight.toFixed(2)+' in';
+ heightInfo.textContent='Estimated height: '+estimatedHeight.toFixed(4)+' in';
  overlay.style.left=drag.left+'%';overlay.style.top=drag.top+'%';
  sizeLine.style.left=drag.left+'%';sizeLine.style.top=(drag.top-5)+'%';sizeLine.style.height='10%';
  measure.textContent=w+' inches wide';
@@ -111,6 +112,6 @@ rulerFollowsSign.addEventListener('change',()=>{
 nameInput.addEventListener('input',update);
 document.querySelectorAll('input').forEach(x=>x.addEventListener('change',update));
 document.querySelectorAll('.scene-tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.scene-tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');img.src=scenes[b.dataset.scene];img.alt=b.textContent+' wall mockup';update()}));
-document.getElementById('continue').addEventListener('click',()=>{const selectedColour=document.querySelector('input[name=colour]:checked');const payload={name:nameInput.value.trim(),widthInches:width(),estimatedHeightInches:Number(estimatedHeight.toFixed(2)),scene:activeScene(),colour:selectedColour.value,colourName:selectedColour.parentElement.textContent.trim()};window.parent.postMessage({type:'CUSTOM_SIGN_PREVIEW',payload},'*');alert('Preview selection:\\nName: '+payload.name+'\\nWidth: '+payload.widthInches+' inches\\nEstimated height: '+payload.estimatedHeightInches+' inches\\nBackground: '+payload.scene)});
-document.fonts.load('100px CuteSign').then(update);img.addEventListener('load',update);window.addEventListener('resize',update);window.addEventListener('load',update);update();
+document.getElementById('continue').addEventListener('click',()=>{const selectedColour=document.querySelector('input[name=colour]:checked');const payload={name:nameInput.value.trim(),widthInches:width(),estimatedHeightInches:Number(estimatedHeight.toFixed(4)),scene:activeScene(),colour:selectedColour.value,colourName:selectedColour.parentElement.textContent.trim()};window.parent.postMessage({type:'CUSTOM_SIGN_PREVIEW',payload},'*');alert('Preview selection:\\nName: '+payload.name+'\\nWidth: '+payload.widthInches+' inches\\nEstimated height: '+payload.estimatedHeightInches+' inches\\nBackground: '+payload.scene)});
+document.fonts.load('100px CuteSign').then(()=>{fontReady=true;update();}).catch(()=>{heightInfo.textContent='Font could not load. Please refresh.';});img.addEventListener('load',update);window.addEventListener('resize',update);window.addEventListener('load',update);update();
 </script></body></html>
